@@ -12,6 +12,12 @@ Evinizin veya ofisinizin krokisini çizerek, modemin konumuna ve duvar materyall
 - **Gerçek Güç Ortalaması (True Power Average):** Odaların içindeki ortalama sinyal gücünü logaritmik yanılgılara düşmeden, dBm değerlerini lineer mW'a çevirerek (Ekahau / iBwave standartlarında) tamamen matematiksel doğruluğa dayanarak hesaplar.
 - **Canlı Fare Takibi (Live Inspector):** Harita üzerinde farenizi gezdirdiğiniz noktadaki anlık sinyal kalitesini, tahmini internet hızını (Mbps) ve gecikmeyi (Ping) fareyi takip eden bir ipucu ekranında anında görün.
 - **Yapay Zeka (AI) Optimizasyon Tavsiyeleri:** Sinyalinizin düşük olduğu noktaları analiz ederek "Modemi şu noktaya alın" veya "Mesh cihazı ekleyin" gibi akıllı uyarılar sunar.
+- **Proje Dosyaları:** Çalışmanızı JSON olarak kaydedip daha sonra açabilirsiniz. Son durum ayrıca tarayıcıya otomatik kaydedilir.
+- **Geri Al / Yinele:** Duvar, oda, modem ve taşıma işlemleri için 60 adımlık geçmiş. `Ctrl+Z` / `Ctrl+Y`.
+- **Modem Yönetimi:** Ana router ve mesh nodları listeler, yeniden adlandırır, ana cihazı değiştirir ve haritada odaklayabilirsiniz.
+- **Konum Optimizasyonu:** Simülasyon, odalardaki kapsamayı artıracak daha iyi bir modem konumu önerir ve tek tıkla uygular.
+- **PDF Raporu:** Kapsama özeti, oda tablosu, cihaz listesi ve önerileri yazdırma penceresinden PDF olarak kaydedin.
+- **Duyarlı Arayüz:** Küçük ekranlarda paneller çekmece olur; "Gezdir" aracı ile dokunmatik ekranda harita kaydırılır.
 - **Dışa Aktarma:** Yaptığınız simülasyonu analizleri ile beraber PNG formatında indirip kaydedebilirsiniz.
 
 ## 🛠 Kullanılan Teknolojiler
@@ -27,10 +33,17 @@ Evinizin veya ofisinizin krokisini çizerek, modemin konumuna ve duvar materyall
 3. Herhangi bir sunucu (Node.js vb.) kurulumu gerektirmez. Tamamen istemci (client-side) tarafında çalışır.
 
 ### Temel İşlemler:
-- **Kroki Çizim Sekmesi:** Sol menüden Duvar tipini seçin, `Duvar Çiz` ile krokiyi oluşturun.
-- **Oda Etiketi:** Çokgen şeklinde köşelere tek tek tıklayarak bir oda çizin. Başladığınız ilk noktaya tıklayarak odayı kapatın.
+- **Kroki Çizim Sekmesi:** Sol menüden Duvar tipini seçin, `Duvar Çiz` ile krokiyi oluşturun. `Gezdir` aracı ile haritayı kaydırın.
+- **Oda Etiketi:** Çokgen şeklinde köşelere tek tek tıklayarak bir oda çizin. Başladığınız ilk noktaya tıklayarak odayı kapatın. Var olan bir odaya çift tıklayarak adını değiştirin.
 - **Modem / Wi-Fi Sekmesi:** 2.4Ghz veya 5Ghz seçimini, anten kazancını (Gain) ve yayın gücünü ayarlayın. Modemi haritada uygun gördüğünüz bir yere yerleştirin.
 - **Simülasyon:** Anında sağ tarafta Oda Bazlı Analiz ve Kapsama Kalitesi raporlarını görüntüleyin. Fare ile gezinerek ölü noktaları (Dead Zones) test edin.
+- **Kaydet / Aç:** Üst çubuktaki simgelerden projeyi JSON olarak indirin veya geri yükleyin.
+- **Rapor:** `Rapor` simgesi ile kapsama özetini açın; `Yazdır / PDF` ile yazdırın veya PDF olarak kaydedin.
+
+### Klavye Kısayolları:
+- `Ctrl+Z` geri al, `Ctrl+Y` yinele
+- `Ctrl+S` projeyi kaydet, `Ctrl+O` proje aç, `Ctrl+P` raporu aç
+- `F` görünümü plana sığdır, `Delete` seçili/fare altındaki nesneyi sil, `Esc` çizimi iptal et
 
 ## 📄 Lisans
 

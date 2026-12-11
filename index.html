@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   
   <!-- Main Stylesheet -->
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body class="dark-theme">
   <!-- App Container -->
@@ -36,6 +36,10 @@
 
       <!-- Presets & Actions -->
       <div class="header-actions">
+        <button id="btnToggleLeft" class="icon-btn header-icon-btn mobile-only" title="Araç Paneli">
+          <i class="fa-solid fa-sliders"></i>
+        </button>
+
         <div class="preset-selector">
           <label for="presetSelect"><i class="fa-solid fa-house-chimney"></i> Hazır Plan:</label>
           <select id="presetSelect" class="custom-select">
@@ -44,21 +48,45 @@
             <option value="2plus1">2+1 Aile Dairesi (~95m²)</option>
             <option value="3plus1">3+1 Geniş Ev (~130m²)</option>
             <option value="office">Açık Ofis & Toplantı Salonu</option>
+            <option value="custom">Özel Proje / Çizim</option>
           </select>
         </div>
 
+        <div class="project-actions">
+          <button id="btnNewProject" class="icon-btn header-icon-btn" title="Yeni Proje">
+            <i class="fa-solid fa-file-circle-plus"></i>
+          </button>
+          <button id="btnOpenProject" class="icon-btn header-icon-btn" title="Proje Aç (JSON)">
+            <i class="fa-solid fa-folder-open"></i>
+          </button>
+          <button id="btnSaveProject" class="icon-btn header-icon-btn" title="Projeyi Kaydet (JSON)">
+            <i class="fa-solid fa-floppy-disk"></i>
+          </button>
+          <button id="btnReport" class="icon-btn header-icon-btn" title="Kapsama Raporu / PDF">
+            <i class="fa-solid fa-file-lines"></i>
+          </button>
+          <button id="btnHelp" class="icon-btn header-icon-btn" title="Yardım ve Kısayollar">
+            <i class="fa-solid fa-circle-question"></i>
+          </button>
+        </div>
+
         <button id="btnSimulate" class="btn btn-primary pulse-btn">
-          <i class="fa-solid fa-bolt"></i> Sinyali Yeniden Hesapla
+          <i class="fa-solid fa-bolt"></i> Yeniden Hesapla
         </button>
 
-        <button id="btnClear" class="btn btn-danger-outline" title="Tüm Çizimleri Ve Modemi Temizle">
+        <button id="btnClear" class="btn btn-danger-outline" title="Tüm Çizimleri Ve Modemleri Temizle">
           <i class="fa-solid fa-trash-can"></i> Temizle
         </button>
 
         <button id="btnExport" class="btn btn-secondary" title="Isı Haritasını PNG Olarak İndir">
-          <i class="fa-solid fa-download"></i> Görsel İndir
+          <i class="fa-solid fa-download"></i> PNG
+        </button>
+
+        <button id="btnToggleRight" class="icon-btn header-icon-btn mobile-only" title="Analiz Paneli">
+          <i class="fa-solid fa-chart-pie"></i>
         </button>
       </div>
+      <input type="file" id="projectFileInput" class="hidden-input" accept=".json,application/json">
     </header>
 
     <!-- Main Workspace -->
@@ -109,6 +137,10 @@
               <button class="tool-btn" data-tool="select" id="toolSelect">
                 <i class="fa-solid fa-hand-pointer"></i>
                 <span>Taşı / Seç</span>
+              </button>
+              <button class="tool-btn" data-tool="pan" id="toolPan">
+                <i class="fa-solid fa-hand"></i>
+                <span>Gezdir</span>
               </button>
             </div>
 
@@ -245,7 +277,7 @@
             </div>
             <p class="help-text mb-2">Evinizde Wi-Fi çekmeyen noktalar için ikinci bir Mesh nodu veya sinyal güçlendirici ekleyin:</p>
             <button id="btnAddMesh" class="btn btn-secondary btn-block">
-              <i class="fa-solid fa-plus-node"></i> Ek Mesh Node / Genişletici Ekle
+              <i class="fa-solid fa-circle-plus"></i> Ek Mesh Node / Genişletici Ekle
             </button>
 
             <div id="routerList" class="router-list margin-top">
@@ -297,7 +329,7 @@
               </label>
               <label class="checkbox-label">
                 <input type="checkbox" id="chkShowWalls" checked>
-                <span>Duvar İsimlerini ve dB Kayıplarını Göster</span>
+                <span>Duvar Malzeme Etiketlerini Göster (dB)</span>
               </label>
             </div>
           </div>
@@ -312,13 +344,13 @@
         <div class="canvas-toolbar">
           <div class="status-indicator">
             <span class="status-dot"></span>
-            <span id="canvasStatusText">Modem yerleştirmek için haritada bir noktaya tıklayın veya sürükleyin</span>
+            <span id="canvasStatusText">Duvar çizmek için tıklayın; ikinci tıklama duvarı bitirir.</span>
           </div>
 
           <div class="canvas-controls">
             <button id="btnZoomIn" class="icon-btn" title="Yakınlaş"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
             <button id="btnZoomOut" class="icon-btn" title="Uzaklaş"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
-            <button id="btnResetView" class="icon-btn" title="Görünümü Sıfırla"><i class="fa-solid fa-expand"></i></button>
+            <button id="btnResetView" class="icon-btn" title="Görünümü Sığdır"><i class="fa-solid fa-expand"></i></button>
           </div>
         </div>
 
@@ -388,8 +420,8 @@
               <i class="fa-solid fa-shield-halved"></i>
             </div>
             <div class="metric-data">
-              <span class="metric-label">Mükemmel / İyi</span>
-              <strong id="metricGoodPct">78%</strong>
+              <span class="metric-label">İyi Kapsama</span>
+              <strong id="metricGoodPct">—</strong>
             </div>
           </div>
 
@@ -398,11 +430,35 @@
               <i class="fa-solid fa-triangle-exclamation"></i>
             </div>
             <div class="metric-data">
-              <span class="metric-label">Ölü Bölge Oranı</span>
-              <strong id="metricDeadPct">8%</strong>
+              <span class="metric-label">Ölü Bölge</span>
+              <strong id="metricDeadPct">—</strong>
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-icon blue">
+              <i class="fa-solid fa-signal"></i>
+            </div>
+            <div class="metric-data">
+              <span class="metric-label">Ort. Sinyal</span>
+              <strong id="metricAvgRssi">—</strong>
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-icon amber">
+              <i class="fa-solid fa-ruler-combined"></i>
+            </div>
+            <div class="metric-data">
+              <span class="metric-label">Ölü Alan</span>
+              <strong id="metricDeadArea">—</strong>
             </div>
           </div>
         </div>
+
+        <button id="btnReportSide" class="btn btn-secondary btn-block margin-top">
+          <i class="fa-solid fa-file-lines"></i> Detaylı Raporu Aç
+        </button>
 
         <!-- Room Signal Breakdowns -->
         <div class="section-title margin-top">
@@ -435,12 +491,32 @@
 
   </div>
 
+  <!-- Sidebar scrim for small screens -->
+  <div id="sidebarScrim" class="sidebar-scrim"></div>
+
+  <!-- Shared modal dialog -->
+  <div id="modalRoot" class="modal-root hidden" role="presentation">
+    <div class="modal-backdrop" data-modal-close></div>
+    <div id="modalCard" class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <header class="modal-header">
+        <h2 id="modalTitle">Başlık</h2>
+        <button class="icon-btn" data-modal-close title="Kapat"><i class="fa-solid fa-xmark"></i></button>
+      </header>
+      <div id="modalBody" class="modal-body"></div>
+      <footer id="modalFooter" class="modal-footer"></footer>
+    </div>
+  </div>
+
+  <!-- Toast notifications -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
   <!-- Scripts -->
-  <script src="js/presets.js"></script>
-  <script src="js/heatmap.js"></script>
-  <script src="js/simulation.js"></script>
-  <script src="js/canvas.js"></script>
-  <script src="js/reports.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/presets.js?v=4"></script>
+  <script src="js/heatmap.js?v=4"></script>
+  <script src="js/simulation.js?v=4"></script>
+  <script src="js/canvas.js?v=4"></script>
+  <script src="js/reports.js?v=4"></script>
+  <script src="js/ui.js?v=4"></script>
+  <script src="js/app.js?v=4"></script>
 </body>
 </html>

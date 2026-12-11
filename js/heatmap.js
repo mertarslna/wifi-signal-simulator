@@ -3,6 +3,9 @@
  */
 
 const HeatmapRenderer = {
+  _heatmapCache: null,
+  _contourCache: null,
+
   // Convert RSSI dBm (-30 to -95 dBm) to RGB color based on selected palette
   rssiToColor(rssi, palette = 'classic', opacity = 0.7) {
     // Normalize dBm between 0.0 (Worst/Dead -90 dBm) and 1.0 (Best -30 dBm)
@@ -67,15 +70,31 @@ const HeatmapRenderer = {
     return `rgba(${r}, ${g}, ${b}, ${opacity})`;
   },
 
-  // Draw Heatmap grid onto offscreen buffer or directly on canvas context
+  // Draw Heatmap grid onto a cached offscreen buffer and blit it to the canvas.
   renderHeatmapGrid(ctx, gridData, minX, minY, width, height, resolution, palette, opacity) {
     if (!gridData || gridData.length === 0) return;
+
+    const cacheKey = `${palette}|${opacity}|${resolution}|${width}x${height}`;
+    const cache = this._heatmapCache;
+    if (cache && cache.gridData === gridData && cache.key === cacheKey) {
+      ctx.drawImage(cache.canvas, 0, 0, cache.canvas.width, cache.canvas.height, minX, minY, width, height);
+      return;
+    }
 
     const rows = gridData.length;
     const cols = gridData[0].length;
 
-    // Fast image buffer creation
-    const imgData = ctx.createImageData(width, height);
+    // Keep the buffer within a safe pixel budget for very large plans.
+    const MAX_PIXELS = 2500000;
+    const scale = Math.min(1, Math.sqrt(MAX_PIXELS / Math.max(1, width * height)));
+    const bufW = Math.max(1, Math.round(width * scale));
+    const bufH = Math.max(1, Math.round(height * scale));
+
+    const offscreenCanvas = document.createElement('canvas');
+    offscreenCanvas.width = bufW;
+    offscreenCanvas.height = bufH;
+    const offCtx = offscreenCanvas.getContext('2d');
+    const imgData = offCtx.createImageData(bufW, bufH);
     const data = imgData.data;
 
     // Create a color lookup table for 100 levels between -90 and -30 dBm
@@ -83,13 +102,12 @@ const HeatmapRenderer = {
     for (let i = 0; i <= 100; i++) {
       const dbm = -90 + (i / 100) * 60;
       const rgbaStr = this.rssiToColor(dbm, palette, opacity);
-      // Parse rgba
       const match = rgbaStr.match(/rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)/);
       if (match) {
         lut[i] = [
-          parseInt(match[1]),
-          parseInt(match[2]),
-          parseInt(match[3]),
+          parseInt(match[1], 10),
+          parseInt(match[2], 10),
+          parseInt(match[3], 10),
           Math.round(parseFloat(match[4]) * 255)
         ];
       }
@@ -97,19 +115,19 @@ const HeatmapRenderer = {
 
     // Fill image pixel buffer
     for (let r = 0; r < rows; r++) {
-      const yStart = r * resolution;
-      const yEnd = Math.min(height, (r + 1) * resolution);
+      const yStart = Math.floor(r * resolution * scale);
+      const yEnd = Math.min(bufH, Math.ceil((r + 1) * resolution * scale));
 
       for (let c = 0; c < cols; c++) {
-        const xStart = c * resolution;
-        const xEnd = Math.min(width, (c + 1) * resolution);
+        const xStart = Math.floor(c * resolution * scale);
+        const xEnd = Math.min(bufW, Math.ceil((c + 1) * resolution * scale));
 
         const rssi = gridData[r][c];
         const normIdx = Math.max(0, Math.min(100, Math.round(((rssi - (-90)) / 60) * 100)));
-        const color = lut[normIdx];
+        const color = lut[normIdx] || [0, 0, 0, 0];
 
         for (let y = yStart; y < yEnd; y++) {
-          const rowOffset = y * width * 4;
+          const rowOffset = y * bufW * 4;
           for (let x = xStart; x < xEnd; x++) {
             const index = rowOffset + x * 4;
             data[index] = color[0];     // Red
@@ -121,29 +139,39 @@ const HeatmapRenderer = {
       }
     }
 
-    const offscreenCanvas = document.createElement('canvas');
-    offscreenCanvas.width = width;
-    offscreenCanvas.height = height;
-    const offCtx = offscreenCanvas.getContext('2d');
     offCtx.putImageData(imgData, 0, 0);
-    ctx.drawImage(offscreenCanvas, minX, minY);
+    this._heatmapCache = { gridData, key: cacheKey, canvas: offscreenCanvas };
+    ctx.drawImage(offscreenCanvas, 0, 0, bufW, bufH, minX, minY, width, height);
   },
 
-  // Draw signal iso-lines (contours) at -50, -65, -75 dBm
+  // Draw signal iso-lines (contours) at -50, -65, -75 dBm. Paths are cached.
   renderContours(ctx, gridData, resolution, width, height) {
     if (!gridData) return;
+
+    const key = `${resolution}|${width}x${height}`;
+    let cache = this._contourCache;
+    if (!cache || cache.gridData !== gridData || cache.key !== key) {
+      cache = { gridData, key, paths: this.buildContourPaths(gridData, resolution) };
+      this._contourCache = cache;
+    }
 
     ctx.save();
     ctx.lineWidth = 1.5;
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
     ctx.setLineDash([4, 4]);
+    cache.paths.forEach(path => ctx.stroke(path));
+    ctx.restore();
+  },
 
-    const thresholdLevels = [-50, -65, -75];
+  buildContourPaths(gridData, resolution) {
+    if (typeof Path2D !== 'function') return [];
+
     const rows = gridData.length;
     const cols = gridData[0].length;
+    const thresholdLevels = [-50, -65, -75];
 
-    thresholdLevels.forEach(threshold => {
-      ctx.beginPath();
+    return thresholdLevels.map(threshold => {
+      const path = new Path2D();
       for (let r = 0; r < rows - 1; r++) {
         for (let c = 0; c < cols - 1; c++) {
           const val = gridData[r][c];
@@ -154,22 +182,20 @@ const HeatmapRenderer = {
           if ((val >= threshold && valRight < threshold) || (val < threshold && valRight >= threshold)) {
             const x = (c + 0.5) * resolution;
             const y = r * resolution;
-            ctx.moveTo(x, y);
-            ctx.lineTo(x, y + resolution);
+            path.moveTo(x, y);
+            path.lineTo(x, y + resolution);
           }
 
           // Vertical edge crossing
           if ((val >= threshold && valDown < threshold) || (val < threshold && valDown >= threshold)) {
             const x = c * resolution;
             const y = (r + 0.5) * resolution;
-            ctx.moveTo(x, y);
-            ctx.lineTo(x + resolution, y);
+            path.moveTo(x, y);
+            path.lineTo(x + resolution, y);
           }
         }
       }
-      ctx.stroke();
+      return path;
     });
-
-    ctx.restore();
   }
 };

@@ -43,13 +43,13 @@ const PRESETS = {
       { x1: 100, y1: 220, x2: 100, y2: 280, type: "steel_door" }
     ],
     routers: [
-      { id: "router-1", name: "Ana Router (Salon)", x: 550, y: 300, isMain: true }
+      { id: "router-1", name: "Ana Router (Salon)", x: 590, y: 370, isMain: true }
     ],
     rooms: [
-      { name: "Salon & Mutfak", x: 550, y: 220 },
-      { name: "Yatak Odası", x: 250, y: 200 },
-      { name: "Banyo / WC", x: 190, y: 420 },
-      { name: "Antre / Koridor", x: 340, y: 420 }
+      { name: "Salon & Mutfak", points: [{ x: 410, y: 90 }, { x: 690, y: 90 }, { x: 690, y: 510 }, { x: 410, y: 510 }] },
+      { name: "Yatak Odası", points: [{ x: 110, y: 90 }, { x: 390, y: 90 }, { x: 390, y: 330 }, { x: 110, y: 330 }] },
+      { name: "Banyo / WC", points: [{ x: 110, y: 350 }, { x: 270, y: 350 }, { x: 270, y: 510 }, { x: 110, y: 510 }] },
+      { name: "Antre / Koridor", points: [{ x: 290, y: 350 }, { x: 390, y: 350 }, { x: 390, y: 510 }, { x: 290, y: 510 }] }
     ]
   },
 
@@ -87,15 +87,15 @@ const PRESETS = {
       { x1: 120, y1: 60, x2: 220, y2: 60, type: "glass" }
     ],
     routers: [
-      { id: "router-1", name: "Ana Router (Koridor)", x: 380, y: 220, isMain: true }
+      { id: "router-1", name: "Ana Router (Koridor)", x: 380, y: 310, isMain: true }
     ],
     rooms: [
-      { name: "Büyük Salon", x: 620, y: 220 },
-      { name: "Çocuk Odası", x: 180, y: 160 },
-      { name: "Mutfak", x: 180, y: 340 },
-      { name: "Yatak Odası", x: 200, y: 460 },
-      { name: "Banyo", x: 440, y: 460 },
-      { name: "Antre", x: 380, y: 120 }
+      { name: "Büyük Salon", points: [{ x: 530, y: 70 }, { x: 710, y: 70 }, { x: 710, y: 530 }, { x: 530, y: 530 }] },
+      { name: "Çocuk Odası", points: [{ x: 90, y: 70 }, { x: 270, y: 70 }, { x: 270, y: 270 }, { x: 90, y: 270 }] },
+      { name: "Mutfak", points: [{ x: 90, y: 290 }, { x: 270, y: 290 }, { x: 270, y: 370 }, { x: 90, y: 370 }] },
+      { name: "Yatak Odası", points: [{ x: 90, y: 390 }, { x: 350, y: 390 }, { x: 350, y: 530 }, { x: 90, y: 530 }] },
+      { name: "Banyo", points: [{ x: 370, y: 390 }, { x: 510, y: 390 }, { x: 510, y: 530 }, { x: 370, y: 530 }] },
+      { name: "Antre", points: [{ x: 290, y: 70 }, { x: 510, y: 70 }, { x: 510, y: 370 }, { x: 290, y: 370 }] }
     ]
   },
 
@@ -128,16 +128,16 @@ const PRESETS = {
       { x1: 620, y1: 550, x2: 720, y2: 550, type: "glass" }
     ],
     routers: [
-      { id: "router-1", name: "Ana Router (Salon)", x: 630, y: 140, isMain: true },
-      { id: "router-2", name: "Mesh Nod 1 (Koridor)", x: 380, y: 420, isMain: false }
+      { id: "router-1", name: "Ana Router (Salon)", x: 600, y: 210, isMain: true },
+      { id: "router-2", name: "Mesh Nod 1 (Koridor)", x: 450, y: 480, isMain: false }
     ],
     rooms: [
-      { name: "Salon", x: 630, y: 140 },
-      { name: "Mutfak", x: 630, y: 410 },
-      { name: "Çalışma Odası", x: 150, y: 150 },
-      { name: "Yatak Odası 1", x: 150, y: 410 },
-      { name: "Ana Koridor", x: 380, y: 180 },
-      { name: "Ebeveyn Odası", x: 380, y: 420 }
+      { name: "Salon", points: [{ x: 530, y: 60 }, { x: 730, y: 60 }, { x: 730, y: 250 }, { x: 530, y: 250 }] },
+      { name: "Mutfak", points: [{ x: 530, y: 270 }, { x: 730, y: 270 }, { x: 730, y: 540 }, { x: 530, y: 540 }] },
+      { name: "Çalışma Odası", points: [{ x: 70, y: 60 }, { x: 230, y: 60 }, { x: 230, y: 270 }, { x: 70, y: 270 }] },
+      { name: "Yatak Odası 1", points: [{ x: 70, y: 290 }, { x: 230, y: 290 }, { x: 230, y: 540 }, { x: 70, y: 540 }] },
+      { name: "Ana Koridor", points: [{ x: 250, y: 60 }, { x: 510, y: 60 }, { x: 510, y: 290 }, { x: 250, y: 290 }] },
+      { name: "Ebeveyn Odası", points: [{ x: 250, y: 310 }, { x: 510, y: 310 }, { x: 510, y: 540 }, { x: 250, y: 540 }] }
     ]
   },
 
@@ -167,10 +167,10 @@ const PRESETS = {
       { id: "router-1", name: "Ofis AP 1 (Merkez)", x: 400, y: 320, isMain: true }
     ],
     rooms: [
-      { name: "Açık Çalışma Alanı", x: 360, y: 380 },
-      { name: "Toplantı Odası (Cam)", x: 190, y: 140 },
-      { name: "Yönetici Odası", x: 610, y: 140 },
-      { name: "Sistem / Sunucu Odası", x: 630, y: 460 }
+      { name: "Açık Çalışma Alanı", points: [{ x: 310, y: 70 }, { x: 490, y: 70 }, { x: 490, y: 370 }, { x: 530, y: 370 }, { x: 530, y: 530 }, { x: 90, y: 530 }, { x: 90, y: 230 }, { x: 310, y: 230 }] },
+      { name: "Toplantı Odası (Cam)", points: [{ x: 90, y: 70 }, { x: 290, y: 70 }, { x: 290, y: 210 }, { x: 90, y: 210 }] },
+      { name: "Yönetici Odası", points: [{ x: 510, y: 70 }, { x: 710, y: 70 }, { x: 710, y: 210 }, { x: 510, y: 210 }] },
+      { name: "Sistem / Sunucu Odası", points: [{ x: 550, y: 390 }, { x: 710, y: 390 }, { x: 710, y: 530 }, { x: 550, y: 530 }] }
     ]
   }
 };
